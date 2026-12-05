@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio app - Shankar Pote Dance &amp; Zumba Studio</title>
+<link rel="icon" href="/owner.jpg">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--tx:#1d1b22;--mut:#6c6877;--ac:#c2185b;--ac2:#fff;--bd:#e3dfe6;--ok:#1b7f4b;--wn:#b26a00;--bad:#c62828;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131a;--card:#1f1c27;--tx:#f1eef5;--mut:#a29cb0;--ac:#ff5c9d;--ac2:#15131a;--bd:#34303f;--ok:#4cd18a;--wn:#f0b04a;--bad:#ff7a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15131a;--card:#1f1c27;--tx:#f1eef5;--mut:#a29cb0;--ac:#ff5c9d;--ac2:#15131a;--bd:#34303f;--ok:#4cd18a;--wn:#f0b04a;--bad:#ff7a7a;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 "Trebuchet MS",Verdana,sans-serif}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--card);border-right:1px solid var(--bd);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font:700 20px Georgia,serif;margin:4px 10px 14px;color:var(--ac)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button:hover{background:var(--bg)}nav button.on{background:var(--ac);color:var(--ac2);font-weight:700}
+main{padding:22px;min-width:0}
+h2{font:700 26px Georgia,serif;margin:0}.sub{color:var(--mut);margin:2px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}.st b{display:block;font:700 26px Georgia,serif}.st span{color:var(--mut);font-size:13px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:16px}.box h3{margin:0 0 10px;font-size:16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);width:100%}
+button.b,a.b{background:var(--ac);color:var(--ac2);border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.g{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:7px;padding:4px 9px;font:inherit;font-size:13px;cursor:pointer}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);font-size:14px;vertical-align:middle}th{color:var(--mut);font-weight:600;font-size:12px}
+.p{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid currentColor}.Active,.Interested,.Converted,.in,.Accepted{color:var(--ok)}.Expired,.Not-Interested,.Declined{color:var(--bad)}.Inactive,.New,.Demo,.Pending{color:var(--wn)}
+img.ph{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--bd);vertical-align:middle}
+.login{max-width:380px;margin:8vh auto}.empty{color:var(--mut);padding:10px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){.app{display:block}nav{position:static;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--bd);padding:8px;gap:4px}nav h1{display:none}nav button{width:auto;white-space:nowrap}main{padding:14px}}
+</style></head><body>
+<div class="app"><nav id="nav"></nav><main id="m"></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const K='2elite-studio-v1',$=s=>document.querySelector(s);
+const T=()=>new Date().toISOString().slice(0,10);
+const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x.toISOString().slice(0,10)};
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const U=()=>Math.random().toString(36).slice(2,7).toUpperCase();
+const R=n=>'₹'+(+n||0).toLocaleString('en-IN');
+const NOW=()=>new Date().toTimeString().slice(0,5);
+function seed(){return{name:'Shankar Pote Dance & Zumba Studio',branches:['Badlapur','Katrap'],
+batches:[{id:'B1',name:'Kids Dance',time:'Morning 8–9',teacher:'Staff 1',cap:20,branch:'Badlapur'},{id:'B2',name:'Zumba',time:'Evening 6–7',teacher:'Staff 1',cap:25,branch:'Badlapur'},{id:'B3',name:'Yoga',time:'Morning 6–7',teacher:'Staff 2',cap:15,branch:'Katrap'}],
+students:[],fees:[],att:{},inq:[],staff:[{id:'T1',name:'Staff 1',mobile:'',role:'Dance & Zumba'},{id:'T2',name:'Staff 2',mobile:'',role:'Yoga'}],exp:[],hol:[]}}
+let D=seed();
+let ME=null,last='',lastA={},isAdm=false,msg='',tm,saveT=0,poll,rawR='',rawA='';const pc=()=>(V.reqs||[]).filter(x=>x.status==='Pending').length;const OWN=['Staff','Finance','Reports','Settings'];
+const core=()=>{const c=Object.assign({},D);delete c.att;return c};
+const api=async(p,o)=>{const r=await fetch('/api/'+p,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},o));let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||'Request failed ('+r.status+')'),{status:r.status});return j};
+const attBy=()=>{const by={},o={};for(const k in D.att){const m=k.slice(0,7);(by[m]=by[m]||{})[k]=D.att[k]}for(const m in by)o[m]=JSON.stringify(by[m]);return o};
+function banner(t){msg=t;render()}
+function save(){if(!ME)return;clearTimeout(saveT);saveT=setTimeout(push,500)}
+async function push(){saveT=0;const b={},c=JSON.stringify(core());if(c!==last)b.core=c;const a=attBy(),ch={};for(const m in a)if(lastA[m]!==a[m])ch[m]=a[m];for(const m in lastA)if(!a[m]&&lastA[m]!=='{}')ch[m]='{}';if(Object.keys(ch).length)b.att=ch;if(!b.core&&!b.att)return;
+try{await api('data',{method:'PUT',body:JSON.stringify(b)});if(b.core)last=c;Object.assign(lastA,ch);if(msg)banner('')}catch(e){if(e.status===401){ME=null;msg='Session expired. Please sign in again.';render()}else banner('Could not save: '+e.message)}}
+async function pull(){const r=await api('data'),ra=JSON.stringify(r.att||{});if((r.core||'')===rawR&&ra===rawA)return false;rawR=r.core||'';rawA=ra;const att={};for(const m in r.att){try{Object.assign(att,JSON.parse(r.att[m]))}catch(e){}}
+let c={};try{c=JSON.parse(r.core||'{}')}catch(e){}D=Object.assign(seed(),c,{att});last=JSON.stringify(core());lastA=attBy();return true}
+function later(){if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){clearTimeout(tm);tm=setTimeout(later,3000)}else render()}
+async function loadReqs(){const r=await api('inquiry'),ch=JSON.stringify(r.items)!==JSON.stringify(V.reqs);V.reqs=r.items;return ch}
+async function start(){await pull();try{await loadReqs()}catch(e){V.reqs=V.reqs||[]}isAdm=ME.role==='owner';V.tab='Dashboard';V.users=null;render();clearInterval(poll);poll=setInterval(async()=>{if(!ME||saveT||document.hidden)return;try{const a=await pull(),b=await loadReqs();if(a||b)later()}catch(e){if(e.status===401){ME=null;render()}}},20000)}
+function loginView(){const s=V.setup,fm='<form data-f="'+(s?'setup':'login')+'" style="display:grid;grid-template-columns:1fr">';return'<div class="box login">'+(msg?'<p style="color:var(--bad)">'+E(msg)+'</p>':'')+'<h2>'+(s?'First-time setup':'Sign in')+'</h2><p class="sub">Shankar Pote Dance &amp; Zumba Studio</p>'+(s?fm+F('name','Owner name')+F('email','Email','email')+F('password','Password (8+ characters)','password')+F('key','Setup key','password')+'<button class="b">Create owner account</button></form>':fm+F('email','Email','email')+F('password','Password','password')+'<button class="b">Sign in</button></form>')+'</div>'}
+let V={tab:'Dashboard',sel:null,q:'',date:T(),bat:'',tpl:0,confirm:false};
+const TABS={Dashboard:'Whole business at a glance',Owner:'Studio owner and accounts',Requests:'Website requests',Students:'All students',Fees:'Fees and receipts',Attendance:'QR and manual',Batches:'Dance, Zumba, Yoga',Inquiries:'New admissions','WhatsApp':'Messages to parents','Diet & Fitness':'Zumba members',Staff:'Teacher management',Branches:'Badlapur + Katrap',Finance:'Income and expense',Reports:'Monthly reports',Settings:'Admin control'};
+const sByid=id=>D.students.find(s=>s.id==id)||{};
+const bName=id=>(D.batches.find(b=>b.id==id)||{}).name||'-';
+const status=s=>s.status==='Inactive'?'Inactive':(s.exp&&s.exp<T()?'Expired':'Active');
+const pend=id=>D.fees.filter(f=>f.sid==id).reduce((a,f)=>a+f.total-f.disc-f.paid,0);
+const F=(n,l,t,o)=>'<label>'+l+(t==='select'?'<select name="'+n+'">'+o.map(x=>Array.isArray(x)?x:[x,x]).map(x=>'<option value="'+E(x[0])+'">'+E(x[1])+'</option>').join('')+'</select>':t==='area'?'<textarea name="'+n+'" rows="3"></textarea>':'<input name="'+n+'" type="'+(t||'text')+'"'+(t==='file'?' accept="image/*"':'')+'>')+'</label>';
+const tbl=(h,r)=>r.length?'<div class="tw"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(x=>'<tr>'+x.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div>':'<div class="empty">Nothing here yet.</div>';
+const pill=s=>'<span class="p '+s.replace(' ','-')+'">'+s+'</span>';
+const sOpts=()=>D.students.map(s=>[s.id,s.name+' ('+s.id+')']);
+const bOpts=()=>D.batches.map(b=>[b.id,b.name+' · '+b.time]);
+const box=(t,b)=>'<div class="box"><h3>'+t+'</h3>'+b+'</div>';
+const stat=(v,l)=>'<div class="st"><b>'+v+'</b><span>'+l+'</span></div>';
+const month=T().slice(0,7);
+const income=(m)=>D.fees.filter(f=>(!m||f.date.startsWith(m))).reduce((a,f)=>a+f.paid,0);
+const spend=(m)=>D.exp.filter(f=>(!m||f.date.startsWith(m))).reduce((a,f)=>a+ +f.amt,0);
+const V_={
+Dashboard(){const act=D.students.filter(s=>status(s)==='Active').length,pf=D.students.reduce((a,s)=>a+Math.max(0,pend(s.id)),0),pr=Object.keys(D.att).filter(k=>k.startsWith(T())).length,soon=D.students.filter(s=>s.exp&&s.exp>=T()&&s.exp<=addM(T(),0)+'z'&&s.exp<=new Date(Date.now()+7*864e5).toISOString().slice(0,10));
+return(D.students.length?'':box('Getting started','<ol style="margin:0;padding-left:20px"><li>Open <b>Batches</b> and check your classes, timings and seats.</li><li>Open <b>Students</b> and register your first student.</li><li>Open <b>Fees</b> to record their payment. The expiry date is set automatically.</li><li>Open <b>Attendance</b> to mark who came today.</li></ol>'))+'<div class="grid">'+stat(D.students.length,'Total students')+stat(act,'Active')+stat(R(income(month)),'Collected this month')+stat(R(pf),'Pending fees')+stat(pr,'Present today')+stat((V.reqs||[]).filter(x=>x.status==='Pending').length,'Pending requests')+'</div>'+box('Renewals due in 7 days',tbl(['Student','Mobile','Expires'],soon.map(s=>[E(s.name),E(s.mobile),s.exp])))},
+Requests(){const L=V.reqs;if(!L)return'<div class="empty">Loading requests…</div>';const P=L.filter(x=>x.status==='Pending'),Hh=L.filter(x=>x.status!=='Pending'),det=x=>E(x.interest+(x.msg?' - '+x.msg:'')),
+base=x=>[x.date,E(x.name),'<a href="tel:'+E(x.mobile)+'">'+E(x.mobile)+'</a>',x.kind,det(x)];
+return box('Pending requests ('+P.length+')','<p class="sub" style="margin-top:0">New requests from the website arrive here. Accept adds the person to Inquiries so you can follow up and convert them to a student.</p>'+tbl(['Received','Name','Mobile','Type','Details','Actions'],P.map(x=>base(x).concat(['<span class="row"><button class="b" style="padding:6px 14px" data-a="req" data-v="'+x.id+'|accept">Accept</button><button class="g" data-a="req" data-v="'+x.id+'|decline">Decline</button><a class="g" href="https://wa.me/91'+E(x.mobile)+'" target="_blank" rel="noopener">WhatsApp</a></span>'])))) +box('History',tbl(['Received','Name','Mobile','Type','Details','Status','By'],Hh.map(x=>base(x).concat([pill(x.status),E(x.by||'')]))))},
+Owner(){let h='<div class="box"><div class="row" style="gap:22px;align-items:flex-start"><img src="/owner.jpg" alt="Shankar Chandrakant Pote" style="width:190px;height:220px;object-fit:cover;object-position:top;border-radius:12px;background:var(--bd)"><div><h3 style="font:700 26px Georgia,serif;margin:0 0 4px">Shankar Chandrakant Pote</h3><p style="margin:0 0 8px">Founder and owner</p><p class="sub" style="margin:0">'+E(D.name)+'<br>Branches: '+D.branches.map(b=>E(b)).join(' and ')+'</p></div></div></div>';
+if(isAdm)h+=box('Accounts','<form data-f="user">'+F('name','Name')+F('email','Email','email')+F('password','Temporary password','password')+F('role','Role','select',[['staff','Staff'],['owner','Owner']])+'<button class="b">Save account</button></form><p class="sub">Saving an existing email resets that person\'s password.</p>'+(V.users?tbl(['Name','Email','Role',''],V.users.map(u=>[E(u.name),E(u.email),u.role,u.email===ME.email?'You':'<button class="g" data-a="deluser" data-v="'+E(u.email)+'">Remove</button>'])):'<div class="empty">Loading accounts…</div>'))+box('Download all data','<p class="sub">One Excel file with students, fees, attendance, batches, inquiries, staff and expenses.</p><button class="b" data-a="xlsx">Download Excel</button>');
+return h},
+Students(){const q=V.q.toLowerCase(),L=D.students.filter(s=>!q||(s.name+s.mobile+s.id).toLowerCase().includes(q));
+let h=box('New student registration','<form data-f="student">'+F('name','Student name')+F('mobile','Mobile number','tel')+F('parent','Parent name')+F('pmobile','Parent contact','tel')+F('dob','Birthday','date')+F('branch','Branch','select',D.branches)+F('batch','Batch','select',bOpts())+F('photo','Photo','file')+'<button class="b">Register student</button></form>');
+h+=box('Students','<div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search by name, mobile or ID" value="'+E(V.q)+'" style="max-width:320px"></div>'+tbl(['','ID','Name','Mobile','Batch','Status','Pending',''],L.map(s=>[s.photo?'<img class="ph" src="'+s.photo+'" alt="">':'<img class="ph" alt="">',s.id,E(s.name),E(s.mobile),bName(s.batch),pill(status(s)),R(pend(s.id)),'<button class="g" data-a="sel" data-v="'+s.id+'">History</button>'])));
+if(V.sel){const s=sByid(V.sel),fs=D.fees.filter(f=>f.sid==s.id),days=Object.keys(D.att).filter(k=>k.endsWith('|'+s.id)).length;
+h+=box('History: '+E(s.name),'<div class="row"><div id="qr"></div><div>Parent: '+E(s.parent)+' · '+E(s.pmobile)+'<br>Branch: '+E(s.branch)+' · Batch: '+bName(s.batch)+'<br>Joined: '+s.joined+' · Expires: '+(s.exp||'-')+'<br>Days attended: '+days+'<br><button class="g" data-a="toggle" data-v="'+s.id+'">Mark '+(s.status==='Inactive'?'active':'inactive')+'</button></div></div>'+tbl(['Date','Package','Paid','Mode'],fs.map(f=>[f.date,f.months+' mo',R(f.paid),f.mode])))}
+return h},
+Fees(){const p=D.students.filter(s=>pend(s.id)>0);
+return box('Record payment','<form data-f="fee">'+F('sid','Student','select',sOpts())+F('months','Package','select',[['1','Monthly'],['3','3 months'],['6','6 months'],['12','Yearly']])+F('total','Package amount','number')+F('disc','Discount / offer','number')+F('paid','Amount paid now','number')+F('mode','Payment mode','select',['Cash','UPI','Online'])+'<button class="b">Save payment</button></form><div id="rc"></div>')
++box('Pending fees',tbl(['Student','Mobile','Pending','Collect'],p.map(s=>[E(s.name),E(s.mobile),R(pend(s.id)),'<span class="row"><input id="c'+s.id+'" type="number" style="width:90px"><button class="g" data-a="collect" data-v="'+s.id+'">Collect</button></span>'])))
++box('Collection history',tbl(['Date','Student','Package','Paid','Mode','Expires','Receipt'],D.fees.slice().reverse().map(f=>[f.date,E(sByid(f.sid).name),f.months+' mo',R(f.paid),f.mode,f.exp,'<button class="g" data-a="rcpt" data-v="'+f.id+'">View</button>'])))},
+Attendance(){const L=D.students.filter(s=>!V.bat||s.batch==V.bat),k=s=>D.att[V.date+'|'+s.id],pc=L.filter(k).length;
+return box('Take attendance','<div class="row"><input type="date" id="dt" value="'+V.date+'" style="max-width:170px"><select id="bt" style="max-width:240px"><option value="">All batches</option>'+D.batches.map(b=>'<option value="'+b.id+'"'+(b.id==V.bat?' selected':'')+'>'+E(b.name)+'</option>').join('')+'</select><input id="scan" placeholder="Scan or type student ID" style="max-width:220px"><button class="g" data-a="scan">Check in</button></div>')
++box('Present '+pc+' of '+L.length+' ('+(L.length?Math.round(pc/L.length*100):0)+'%)',tbl(['Student','Check-in','Check-out','Month %',''],L.map(s=>{const a=k(s),dm=new Date().getDate(),m=Object.keys(D.att).filter(x=>x.startsWith(month)&&x.endsWith('|'+s.id)).length;return[E(s.name)+' <small>'+s.id+'</small>',a?a.in:'<span class="p Expired">Absent</span>',a&&a.out||'-',Math.round(m/dm*100)+'%','<button class="g" data-a="att" data-v="'+s.id+'">'+(!a?'Check in':a.out?'Clear':'Check out')+'</button>']})))},
+Batches(){return box('Add batch','<form data-f="batch">'+F('name','Class','select',['Kids Dance','Teen Dance','Adult Dance','Zumba','Yoga','Singing','Drama','Karate','Drawing'])+F('time','Timing (Morning / Evening)')+F('teacher','Teacher','select',D.staff.map(s=>s.name).concat(['Unassigned']))+F('cap','Capacity','number')+F('branch','Branch','select',D.branches)+'<button class="b">Add batch</button></form>')
++box('Batches and seats',tbl(['Class','Timing','Teacher','Branch','Seats',''],D.batches.map(b=>{const n=D.students.filter(s=>s.batch==b.id).length;return[E(b.name),E(b.time),E(b.teacher),b.branch,n+' / '+b.cap+' · '+Math.max(0,b.cap-n)+' free','<button class="g" data-a="delb" data-v="'+b.id+'">Remove</button>']})))
++box('Holidays and cancellations','<form data-f="hol">'+F('date','Date','date')+F('note','Reason / batch')+'<button class="b">Add</button></form>'+tbl(['Date','Note'],D.hol.map(h=>[h.date,E(h.note)])))},
+Inquiries(){return box('New inquiry','<form data-f="inq">'+F('name','Name')+F('mobile','Mobile','tel')+F('source','Source','select',['Instagram','WhatsApp','Walk-in'])+F('interest','Interested in','select',D.batches.map(b=>b.name))+F('follow','Follow-up date','date')+F('by','Handled by','select',D.staff.map(s=>s.name))+'<button class="b">Save inquiry</button></form>')
++box('Follow-ups',tbl(['Name','Mobile','Source','Interest','Follow-up','Status','Actions'],D.inq.map(i=>[E(i.name),E(i.mobile),i.source,E(i.interest),i.follow||'-',pill(i.status),i.status==='Converted'?'':'<span class="row"><button class="g" data-a="is" data-v="'+i.id+'|Interested">Interested</button><button class="g" data-a="is" data-v="'+i.id+'|Not Interested">No</button><button class="g" data-a="is" data-v="'+i.id+'|Demo">Book demo</button><button class="g" data-a="conv" data-v="'+i.id+'">Convert</button></span>'])))},
+WhatsApp(){const TP=window.TP=[['Fee due reminder','Hello {p}, fee for {n} is pending. Please pay at the earliest. – {s}'],['Payment confirmation','Hello {p}, we received the fee for {n}. Thank you! – {s}'],['Renewal reminder','Hello {p}, the plan for {n} is expiring soon. Please renew. – {s}'],['Birthday wishes','Happy Birthday {n}! Wishing you a great year ahead. – {s}'],['Class holiday','Hello {p}, there will be no class tomorrow. – {s}'],['Welcome message','Welcome to {s}, {n}! We are happy to have you.'],['Batch timing update','Hello {p}, the batch timing for {n} has changed. – {s}'],['Parent announcement','Hello {p}, ']];
+return box('Send a message','<form onsubmit="return false"><label>Template<select id="wt">'+TP.map((t,i)=>'<option value="'+i+'"'+(i==V.tpl?' selected':'')+'>'+t[0]+'</option>').join('')+'</select></label><label>Student<select id="ws">'+sOpts().map(x=>'<option value="'+x[0]+'">'+E(x[1])+'</option>').join('')+'</select></label><label style="grid-column:1/-1">Message<textarea id="wm" rows="4"></textarea></label><a class="b" id="wl" target="_blank" rel="noopener">Open in WhatsApp</a></form>')},
+'Diet & Fitness'(){const Z=D.students.filter(s=>/zumba/i.test(bName(s.batch)));
+return box('Member fitness note','<form data-f="fit">'+F('sid','Zumba member','select',Z.map(s=>[s.id,s.name]))+F('wt','Weight (kg)','number')+F('goal','Goal')+F('diet','Diet plan','area')+'<button class="b">Save</button></form>')+box('Zumba members',tbl(['Member','Weight','Goal','Diet plan'],Z.map(s=>[E(s.name),E((s.fit||{}).wt),E((s.fit||{}).goal),E((s.fit||{}).diet)])))},
+Staff(){return box('Add teacher','<form data-f="staff">'+F('name','Name')+F('mobile','Mobile','tel')+F('role','Teaches')+'<button class="b">Add</button></form>')+box('Teachers',tbl(['Name','Mobile','Teaches','Batches'],D.staff.map(t=>[E(t.name),E(t.mobile),E(t.role),D.batches.filter(b=>b.teacher===t.name).map(b=>E(b.name)).join(', ')||'-'])))},
+Branches(){return'<div class="grid">'+D.branches.map(b=>stat(D.students.filter(s=>s.branch===b).length,b+' students')).join('')+'</div>'+box('By branch',tbl(['Branch','Batches','Students','Income'],D.branches.map(b=>[b,D.batches.filter(x=>x.branch===b).length,D.students.filter(s=>s.branch===b).length,R(D.fees.filter(f=>sByid(f.sid).branch===b).reduce((a,f)=>a+f.paid,0))])))},
+Finance(){return'<div class="grid">'+stat(R(income()),'Total income')+stat(R(spend()),'Total expense')+stat(R(income()-spend()),'Net')+'</div>'+box('Add expense','<form data-f="exp">'+F('date','Date','date')+F('cat','Category','select',['Rent','Salary','Electricity','Music / equipment','Marketing','Other'])+F('amt','Amount','number')+'<button class="b">Add expense</button></form>')+box('Expenses',tbl(['Date','Category','Amount'],D.exp.slice().reverse().map(x=>[x.date,x.cat,R(x.amt)])))},
+Reports(){const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push(d.toISOString().slice(0,7))}
+return box('Monthly report',tbl(['Month','Income','Expense','Net','New students','Inquiries','Attendance marks'],ms.map(m=>[m,R(income(m)),R(spend(m)),R(income(m)-spend(m)),D.students.filter(s=>s.joined.startsWith(m)).length,D.inq.filter(i=>i.date.startsWith(m)).length,Object.keys(D.att).filter(k=>k.startsWith(m)).length])))},
+Settings(){return box('Studio','<form data-f="set">'+F('name','Studio name')+'<button class="b">Save</button></form>')+box('Download all data','<p class="sub">Excel file with every record.</p><button class="g" data-a="xlsx">Download Excel</button>')+box('Reset','<p class="sub">Removes all students, fees and records stored in this browser.</p>'+(V.confirm?'<button class="b" data-a="reset">Yes, delete everything</button> <button class="g" data-a="cancel">Cancel</button>':'<button class="g" data-a="ask">Reset all data</button>'))}};
+function render(){const n=$('#nav');if(!ME){n.innerHTML='';$('#m').innerHTML=loginView();return}n.innerHTML='<h1>'+E(D.name)+'</h1>'+Object.keys(TABS).filter(t=>isAdm||!OWN.includes(t)).map(t=>'<button data-a="tab" data-v="'+t+'" class="'+(t===V.tab?'on':'')+'">'+t+(t==='Requests'&&pc()?' <b style="background:var(--bad);color:#fff;border-radius:99px;padding:0 7px;font-size:12px">'+pc()+'</b>':'')+'</button>').join('')+'<button data-a="logout">Sign out ('+E(ME.name)+')</button>';
+$('#m').innerHTML=(msg?'<div class="box" style="border-color:var(--wn)">'+E(msg)+'</div>':'')+'<h2>'+V.tab+'</h2><p class="sub">'+TABS[V.tab]+'</p>'+V_[V.tab]();hooks()}
+function hooks(){const g=id=>document.getElementById(id);if(V.tab==='Owner'&&isAdm&&!V.users&&!V.ul){V.ul=1;api('users').then(r=>{V.users=r.users;V.ul=0;render()}).catch(e=>{V.ul=0;V.users=[]})}
+if(V.tab==='Students'&&V.sel&&g('qr')&&window.QRCode){try{new QRCode(g('qr'),{text:V.sel,width:96,height:96})}catch(e){}}
+if(g('q'))g('q').oninput=e=>{V.q=e.target.value;const p=e.target.selectionStart;render();const x=g('q');x.focus();x.setSelectionRange(p,p)};
+if(g('dt'))g('dt').onchange=e=>{V.date=e.target.value;render()};if(g('bt'))g('bt').onchange=e=>{V.bat=e.target.value;render()};
+if(g('scan'))g('scan').onkeydown=e=>{if(e.key==='Enter')A.scan()};
+const f=document.querySelector('form[data-f=fee]');if(f){const P={1:1000,3:2700,6:5000,12:9000};const el=f.elements;el.months.onchange=()=>{el.total.value=P[el.months.value]};el.total.value=P[1]}
+if(g('wt')){const TP=window.TP,up=()=>{const s=sByid(g('ws').value),m=TP[g('wt').value][1].replace(/{p}/g,s.parent||'Parent').replace(/{n}/g,s.name||'student').replace(/{s}/g,D.name);g('wm').value=m;lk()},lk=()=>{const s=sByid(g('ws').value),no=String(s.pmobile||s.mobile||'').replace(/\D/g,'');g('wl').href='https://wa.me/'+(no.length===10?'91'+no:no)+'?text='+encodeURIComponent(g('wm').value)};g('wt').onchange=()=>{V.tpl=g('wt').value;up()};g('ws').onchange=up;g('wm').oninput=lk;up()}}
+const A={tab(v){V.tab=v;V.sel=null;V.confirm=false;render()},sel(v){V.sel=v;render()},
+toggle(v){const s=sByid(v);s.status=s.status==='Inactive'?'Active':'Inactive';save();render()},
+att(v){const k=V.date+'|'+v,a=D.att[k];if(!a)D.att[k]={in:NOW()};else if(!a.out)a.out=NOW();else delete D.att[k];save();render()},
+scan(){const id=($('#scan').value||'').trim().toUpperCase();if(!sByid(id).id){alert_('No student with ID '+id);return}D.att[V.date+'|'+id]=D.att[V.date+'|'+id]||{in:NOW()};save();render()},
+delb(v){D.batches=D.batches.filter(b=>b.id!=v);save();render()},
+is(v){const[i,s]=v.split('|');D.inq.find(x=>x.id==i).status=s;save();render()},
+conv(v){const i=D.inq.find(x=>x.id==v);i.status='Converted';addStudent({name:i.name,mobile:i.mobile,parent:'',pmobile:'',dob:'',branch:D.branches[0],batch:(D.batches.find(b=>b.name===i.interest)||D.batches[0]||{}).id});V.tab='Students';save();render()},
+collect(v){const a=+$('#c'+v).value;if(!a)return;const f=D.fees.filter(x=>x.sid==v&&x.total-x.disc-x.paid>0)[0];if(!f)return;f.paid+=Math.min(a,f.total-f.disc-f.paid);save();render()},
+rcpt(v){const f=D.fees.find(x=>x.id==v),s=sByid(f.sid);V.tab='Fees';render();$('#rc').innerHTML='<div class="box" style="margin-top:12px"><h3>Receipt '+f.id+'</h3>'+E(D.name)+'<br>Student: '+E(s.name)+' ('+s.id+')<br>Date: '+f.date+' · Package: '+f.months+' month(s)<br>Total '+R(f.total)+' · Discount '+R(f.disc)+' · Paid '+R(f.paid)+' ('+f.mode+')<br>Balance '+R(f.total-f.disc-f.paid)+' · Valid until '+f.exp+'</div>'},
+xlsx(){if(!window.XLSX)return alert_('The Excel library did not load. Check your internet and reload.');const wb=XLSX.utils.book_new(),add=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r.length?r:[{}]),n);
+add('Students',D.students.map(s=>({ID:s.id,Name:s.name,Mobile:s.mobile,Parent:s.parent,'Parent contact':s.pmobile,Birthday:s.dob,Branch:s.branch,Batch:bName(s.batch),Status:status(s),Joined:s.joined,Expires:s.exp,Pending:pend(s.id)})));
+add('Fees',D.fees.map(f=>({Receipt:f.id,Date:f.date,Student:sByid(f.sid).name,Months:f.months,Total:f.total,Discount:f.disc,Paid:f.paid,Balance:f.total-f.disc-f.paid,Mode:f.mode,Expires:f.exp})));
+add('Attendance',Object.keys(D.att).sort().map(k=>{const p=k.split('|');return{Date:p[0],ID:p[1],Student:sByid(p[1]).name,In:D.att[k].in,Out:D.att[k].out||''}}));
+add('Batches',D.batches.map(b=>({Class:b.name,Timing:b.time,Teacher:b.teacher,Branch:b.branch,Capacity:b.cap,Enrolled:D.students.filter(s=>s.batch==b.id).length})));
+add('Inquiries',D.inq.map(i=>({Date:i.date,Name:i.name,Mobile:i.mobile,Source:i.source,Interest:i.interest,'Follow-up':i.follow,Status:i.status,'Handled by':i.by})));
+add('Staff',D.staff.map(t=>({Name:t.name,Mobile:t.mobile,Teaches:t.role})));add('Expenses',D.exp.map(x=>({Date:x.date,Category:x.cat,Amount:x.amt})));add('Holidays',D.hol.map(h=>({Date:h.date,Note:h.note})));
+XLSX.writeFile(wb,'shankar-pote-dance-studio-'+T()+'.xlsx')},
+async logout(){try{await api('auth',{method:'POST',body:JSON.stringify({action:'logout'})})}catch(e){}ME=null;isAdm=false;msg='';D=seed();rawR=rawA='';clearInterval(poll);render()},
+req(v){const p=v.split('|'),id=p[0],act=p[1];api('inquiry',{method:'POST',body:JSON.stringify({id,action:act})}).then(r=>{if(act==='accept'){const x=r.item;D.inq.push({id:'I'+U(),name:x.name,mobile:x.mobile,source:'Website',interest:x.interest+(x.msg?' - '+x.msg:''),follow:'',by:'',status:'Interested',date:x.date});save()}return loadReqs()}).then(()=>{msg='';render()}).catch(e=>{loadReqs().catch(()=>{}).then(()=>banner(e.message))})},
+deluser(v){api('users?email='+encodeURIComponent(v),{method:'DELETE'}).then(()=>{V.users=null;render()}).catch(e=>banner(e.message))},
+ask(){V.confirm=true;render()},cancel(){V.confirm=false;render()},reset(){D=seed();V.confirm=false;V.sel=null;save();render()}};
+function alert_(t){$('#m').insertAdjacentHTML('afterbegin','<div class="box" style="border-color:var(--bad)">'+E(t)+'</div>')}
+function addStudent(o,photo){const s=Object.assign({},o,{id:'S'+U(),status:'Active',joined:T(),exp:'',photo:photo||''});D.students.push(s);return s}
+function small(file){return new Promise(res=>{if(!file||!file.size)return res('');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(file)})}
+const H={async login(o){try{const r=await api('auth',{method:'POST',body:JSON.stringify(Object.assign({action:'login'},o))});ME=r.user;msg='';await start()}catch(e){msg=e.message}},
+async setup(o){try{const r=await api('auth',{method:'POST',body:JSON.stringify(Object.assign({action:'setup'},o))});ME=r.user;V.setup=false;msg='';await start()}catch(e){msg=e.message}},
+async user(o){try{await api('users',{method:'POST',body:JSON.stringify(o)});V.users=null;msg=''}catch(e){msg=e.message}},
+async student(o){if(!o.name)return;const p=await small(o.photo);delete o.photo;addStudent(o,p)},
+fee(o){if(!o.sid)return;const t=+o.total||0,m=+o.months,s=sByid(o.sid),base=s.exp&&s.exp>T()?s.exp:T(),ex=addM(base,m);D.fees.push({id:'R'+U(),sid:o.sid,months:m,total:t,disc:+o.disc||0,paid:+o.paid||0,mode:o.mode,date:T(),exp:ex});s.exp=ex;s.status='Active'},
+batch(o){D.batches.push({id:'B'+U(),name:o.name,time:o.time,teacher:o.teacher,cap:+o.cap||20,branch:o.branch})},
+hol(o){if(o.date)D.hol.push(o)},inq(o){if(o.name)D.inq.push(Object.assign(o,{id:'I'+U(),status:'New',date:T()}))},
+fit(o){const s=sByid(o.sid);if(s.id)s.fit={wt:o.wt,goal:o.goal,diet:o.diet}},
+staff(o){if(o.name)D.staff.push(Object.assign(o,{id:'T'+U()}))},exp(o){if(o.amt)D.exp.push(Object.assign(o,{date:o.date||T()}))},
+set(o){if(o.name)D.name=o.name}};
+document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.f)return;e.preventDefault();await H[f.dataset.f](Object.fromEntries(new FormData(f)));save();render()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v)});
+api('auth').then(r=>{if(r.user){ME=r.user;return start()}V.setup=r.setup;render()}).catch(e=>{msg='Cannot reach the server: '+e.message;render()});
+</script></body></html>
