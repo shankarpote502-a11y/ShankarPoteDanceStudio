@@ -1,5 +1,5 @@
 const crypto=require('crypto');
-const URL_=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL,TOK=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN;
+const URL_=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL||process.env.UPSTASH_KV_REST_API_URL||process.env.REDIS_REST_API_URL||process.env.VERCEL_KV_REST_API_URL,TOK=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN||process.env.UPSTASH_KV_REST_API_TOKEN||process.env.REDIS_REST_API_TOKEN||process.env.VERCEL_KV_REST_API_TOKEN;
 async function r(...cmd){if(!URL_||!TOK)throw new Error('Database is not connected (missing KV_REST_API_URL / KV_REST_API_TOKEN)');
 const x=await fetch(URL_,{method:'POST',headers:{Authorization:'Bearer '+TOK},body:JSON.stringify(cmd)});const j=await x.json();if(j.error)throw new Error(j.error);return j.result}
 const sec=()=>{if(!process.env.SESSION_SECRET)throw new Error('SESSION_SECRET is not set');return process.env.SESSION_SECRET};
